@@ -50,6 +50,12 @@ Die Oberfläche folgt der Box-Sprache, wenn eine Übersetzung vorhanden ist. Son
 
 Deutsch, Englisch, Französisch, Italienisch, Spanisch, Polnisch, Niederländisch, Türkisch, Arabisch und Russisch.
 
+## Lizenz
+
+Benutzen, anpassen und weitergeben ist erlaubt. Ein Entgelt ist nur für den Aufwand erlaubt: Datenträger (USB-Stick, CD, DVD, SD-Karte oder Ähnliches), Verpackung, Versand und das Kopieren auf den Träger. Die Software selbst zu verkaufen, kostenpflichtige Downloads, Abos und anderes Geldverdienen damit sind nicht erlaubt.
+
+Die Bedingungen stehen in [LICENSE](LICENSE) (PolyForm Noncommercial 1.0.0). Dieselbe Datei liegt im Plugin und wird mit der IPK installiert.
+
 ## Hinweise
 
 Nach der Installation und nach einem Update die Oberfläche neu starten. Beim Entfernen des Plugins wird das Programmverzeichnis gelöscht. Eine Aktualisierung lässt die gerade installierten Dateien stehen.
