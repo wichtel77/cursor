@@ -14,7 +14,13 @@ from .. import _
 from .. import jellydream_resolve_ui_language
 from .. import localeInit
 
-from ..constants import JELLYDREAM_VERSION, MAX_JELLYFIN_SERVER_PROFILES, PLUGIN_DIR
+from ..constants import (
+    API_TIMEOUT_CHOICES,
+    API_TIMEOUT_DEFAULT_SECONDS,
+    JELLYDREAM_VERSION,
+    MAX_JELLYFIN_SERVER_PROFILES,
+    PLUGIN_DIR
+)
 from ..log import jd_log
 from ..workers import jellydream_dispatch_to_gui, jellydream_submit_maintenance
 from ..config import (
@@ -149,6 +155,12 @@ class JellyDreamSettingsScreen(JellyDreamBaseScreen, ConfigListScreen):
             _("Bibliotheksaktualisierung Minute:"): _(
                 "Legt die Minute der automatischen "
                 "Bibliotheksaktualisierung fest."
+            ),
+            _("API-Anfrage-Timeout:"): _(
+                "Legt fest, wie lange JellyDream auf Bibliotheksantworten "
+                "des Jellyfin-Servers wartet, zum Beispiel beim Laden der "
+                "Filmliste über /Items. Bei sehr großen Bibliotheken 90 "
+                "oder 120 Sekunden wählen. Der Standard sind 20 Sekunden."
             ),
         }
         
@@ -483,6 +495,31 @@ class JellyDreamSettingsScreen(JellyDreamBaseScreen, ConfigListScreen):
             choices=library_hour_choices
         )
 
+        api_timeout_labels = {
+            20: _("20 Sekunden (Standard)"),
+            30: _("30 Sekunden"),
+            60: _("60 Sekunden"),
+            90: _("90 Sekunden"),
+            120: _("120 Sekunden"),
+        }
+        api_timeout_choices = [
+            (
+                str(seconds),
+                api_timeout_labels[seconds]
+            )
+            for seconds in API_TIMEOUT_CHOICES
+        ]
+
+        self.config_api_timeout = ConfigSelection(
+            default=jellydream_safe_config_selection_value(
+                current_cfg.get("api_timeout"),
+                api_timeout_choices,
+                str(API_TIMEOUT_DEFAULT_SECONDS),
+                "api_timeout"
+            ),
+            choices=api_timeout_choices
+        )
+
         self.config_library_update_minute = ConfigSelection(
             default=jellydream_safe_config_selection_value(
                 current_cfg.get("library_update_minute"),
@@ -531,6 +568,10 @@ class JellyDreamSettingsScreen(JellyDreamBaseScreen, ConfigListScreen):
             (
                 _("Bibliotheksaktualisierung Minute:"),
                 self.config_library_update_minute
+            ),
+            (
+                _("API-Anfrage-Timeout:"),
+                self.config_api_timeout
             ),
             (_("Dynamische Hintergründe:"), self.config_dynamic_backdrops),
             (_("LCD-Anzeige:"), self.config_lcd_playback_display),
@@ -1150,6 +1191,9 @@ class JellyDreamSettingsScreen(JellyDreamBaseScreen, ConfigListScreen):
 
             full_cfg["library_update_minute"] = str(
                 self.config_library_update_minute.value
+            )
+            full_cfg["api_timeout"] = str(
+                self.config_api_timeout.value
             )
             full_cfg["dynamic_backdrops"] = str(
                 self.config_dynamic_backdrops.value

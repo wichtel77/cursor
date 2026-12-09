@@ -6,7 +6,7 @@ import threading
 from Components.SystemInfo import BoxInfo
 
 
-JELLYDREAM_VERSION = "1.0.0-r73"
+JELLYDREAM_VERSION = "1.0.0-r74"
 JELLYDREAM_USER_AGENT = "JellyDreamModern/%s" % JELLYDREAM_VERSION
 
 _JSON_LOCKS_GUARD = threading.Lock()
@@ -138,6 +138,13 @@ TIMEOUT_NORMAL = 12
 
 TIMEOUT_LONG = 20
 
+# Einstellbare Wartezeit für große /Items-Abfragen.
+# 20 Sekunden bleibt der Standard. Sehr große Bibliotheken
+# brauchen oft 90 oder 120 Sekunden für eine Seite.
+API_TIMEOUT_DEFAULT_SECONDS = 20
+
+API_TIMEOUT_CHOICES = (20, 30, 60, 90, 120)
+
 TIMEOUT_IMAGE = 25
 
 TIMEOUT_MIDDLE = 10
@@ -224,6 +231,7 @@ JELLYDREAM_CONFIG_DEFAULTS = {
     "image_worker_count": "2",
 
     "library_auto_update": "1",
+    "api_timeout": "20",
     "library_update_hour": "04",
     "library_update_minute": "00",
     "library_sort": "name",

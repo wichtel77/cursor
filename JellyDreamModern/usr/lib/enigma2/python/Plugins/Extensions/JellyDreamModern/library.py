@@ -23,7 +23,6 @@ from .constants import (
     JELLYDREAM_VERSION,
     JellyDreamLRUCache,
     JellyDreamScopedCacheKey,
-    TIMEOUT_LONG,
     TIMEOUT_MIDDLE,
     TIMEOUT_NORMAL,
     TIMEOUT_SHORT,
@@ -37,6 +36,7 @@ from .workers import (
     jellydream_submit_maintenance
 )
 from .config import (
+    jellydream_api_request_timeout,
     jellydream_cleanup_old_namespace_caches,
     jellydream_get_search_cache_items,
     jellydream_library_auto_update_enabled,
@@ -1879,7 +1879,7 @@ def jellyfin_fetch_items_ex(item_type, limit=5000, raise_on_error=False):
                     "ProviderIds,UserData,DateCreated"
                 )
             },
-            timeout=TIMEOUT_LONG
+            timeout=jellydream_api_request_timeout()
         )
 
         if not result.get("ok"):
@@ -2178,7 +2178,10 @@ def jellyfin_get_database_counts():
             return {"movies": 0, "series": 0, "episodes": 0, "boxsets": 0, "music": 0}
 
         url = f"{server}/Items/Counts?userId={user_id}"
-        result = jellyfin_api_get_ex(url, timeout=TIMEOUT_SHORT)
+        result = jellyfin_api_get_ex(
+            url,
+            timeout=jellydream_api_request_timeout()
+        )
         data = result.get("data") if result.get("ok") else None
 
         if data and isinstance(data, dict):
@@ -2216,7 +2219,7 @@ def jellyfin_count_items(item_type):
                 "Limit": 1,
                 "CollapseBoxSetItems": "false"
             },
-            timeout=TIMEOUT_MIDDLE
+            timeout=jellydream_api_request_timeout()
         )
 
         data = (
@@ -2293,7 +2296,7 @@ def jellyfin_get_home_latest(limit=6):
                     "ImageTags,BackdropImageTags,ProviderIds,UserData"
                 )
             },
-            timeout=TIMEOUT_MIDDLE
+            timeout=jellydream_api_request_timeout()
         )
 
         if not result.get("ok"):
@@ -2531,7 +2534,7 @@ def jellyfin_get_favorite_ids():
                 "Limit": 3000,
                 "Fields": "UserData"
             },
-            timeout=TIMEOUT_MIDDLE
+            timeout=jellydream_api_request_timeout()
         )
 
         if not result.get("ok"):
@@ -2766,7 +2769,7 @@ def jellyfin_get_favorites(limit=2000, raise_on_error=False):
                     "UserData,SeriesId,ParentIndexNumber,IndexNumber"
                 )
             },
-            timeout=TIMEOUT_LONG
+            timeout=jellydream_api_request_timeout()
         )
 
         if not result.get("ok"):
@@ -2929,7 +2932,7 @@ def jellyfin_get_resume_items(limit=5):
 
         result = jellyfin_api_get_ex(
             url,
-            timeout=TIMEOUT_MIDDLE,
+            timeout=jellydream_api_request_timeout(),
             auth_snapshot=auth_snapshot
         )
 
@@ -3413,7 +3416,7 @@ def jellyfin_get_music(limit=2000, raise_on_error=False, sort_mode=None):
                     "SortName,IndexNumber"
                 )
             },
-            timeout=TIMEOUT_LONG
+            timeout=jellydream_api_request_timeout()
         )
 
         if not result.get("ok"):
@@ -3691,7 +3694,7 @@ def jellydream_enrich_boxset_image_sources(
                     "BackdropImageTags"
                 )
             },
-            timeout=TIMEOUT_LONG
+            timeout=jellydream_api_request_timeout()
         )
 
         if not result.get("ok"):
@@ -3910,7 +3913,7 @@ def jellyfin_search_items(term, limit=80):
                     "People,OfficialRating,ProviderIds,UserData"
                 )
             },
-            timeout=TIMEOUT_MIDDLE
+            timeout=jellydream_api_request_timeout()
         )
 
         data = (
@@ -4009,7 +4012,7 @@ def jellyfin_search_items_fallback(term, limit=80):
                         "Limit": 500,
                         "Fields": "IndexNumber"
                     },
-                    timeout=TIMEOUT_MIDDLE
+                    timeout=jellydream_api_request_timeout()
                 )
 
                 raw = (
@@ -4745,7 +4748,7 @@ def jellyfin_get_episodes(series_id, season=1, raise_on_error=False):
 
         result = jellyfin_api_get_ex(
             url,
-            timeout=TIMEOUT_LONG
+            timeout=jellydream_api_request_timeout()
         )
 
         if not result.get("ok"):
@@ -4856,7 +4859,7 @@ def jellyfin_get_boxset_items(boxset_id, raise_on_error=False):
                     "ImageTags,ProviderIds,UserData"
                 )
             },
-            timeout=TIMEOUT_LONG
+            timeout=jellydream_api_request_timeout()
         )
 
         if not result.get("ok"):

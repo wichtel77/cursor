@@ -1790,3 +1790,24 @@ msgstr "شاشة LCD:"
 
 msgid "Zeigt während der Wiedergabe eine eigene Ansicht mit Titel, Fortschritt und Zeit. Bei 'Nein' verwendet das Display die normale Wiedergabeansicht mit Titel, Sendung und Fortschrittsbalken."
 msgstr "يعرض أثناء التشغيل عنواناً وتقدماً ووقتاً في عرض خاص. عند اختيار «لا» يستخدم العرض العادي: العنوان والبرنامج وشريط التقدم."
+
+msgid "API-Anfrage-Timeout:"
+msgstr "مهلة طلبات واجهة البرمجة:"
+
+msgid "Legt fest, wie lange JellyDream auf Bibliotheksantworten des Jellyfin-Servers wartet, zum Beispiel beim Laden der Filmliste über /Items. Bei sehr großen Bibliotheken 90 oder 120 Sekunden wählen. Der Standard sind 20 Sekunden."
+msgstr "المدة التي ينتظرها JellyDream ردود مكتبة Jellyfin، مثلاً عند تحميل قائمة الأفلام عبر /Items. للمكتبات الكبيرة جداً اختر 90 أو 120 ثانية. الافتراضي 20 ثانية."
+
+msgid "20 Sekunden (Standard)"
+msgstr "20 ثانية (افتراضي)"
+
+msgid "30 Sekunden"
+msgstr "30 ثانية"
+
+msgid "60 Sekunden"
+msgstr "60 ثانية"
+
+msgid "90 Sekunden"
+msgstr "90 ثانية"
+
+msgid "120 Sekunden"
+msgstr "120 ثانية"

@@ -18,6 +18,8 @@ from .constants import (
     JELLYDREAM_CONFIG_DEFAULTS,
     JellyDreamScopedCacheKey,
     LIBRARY_CACHE_FILE_PREFIX,
+    API_TIMEOUT_CHOICES,
+    API_TIMEOUT_DEFAULT_SECONDS,
     MAX_JELLYFIN_SERVER_PROFILES,
     NAMESPACE_CACHE_MAX_AGE_SECONDS,
     SEARCH_HISTORY_FILE,
@@ -1301,6 +1303,31 @@ def jellydream_lcd_playback_enabled():
     ) == "1"
 
     
+def jellydream_api_request_timeout():
+    """
+    Wartezeit in Sekunden für Bibliotheksabfragen über /Items.
+
+    Einzelabrufe wie ein Cover oder eine Detailzeile bleiben bei
+    ihren kurzen Timeouts. Diese Einstellung gilt für Listen,
+    Zähler und die Suche, die bei sehr großen Bibliotheken lange
+    brauchen.
+    """
+    try:
+        value = int(
+            read_config().get(
+                "api_timeout",
+                API_TIMEOUT_DEFAULT_SECONDS
+            )
+        )
+    except Exception:
+        value = API_TIMEOUT_DEFAULT_SECONDS
+
+    if value not in API_TIMEOUT_CHOICES:
+        return API_TIMEOUT_DEFAULT_SECONDS
+
+    return value
+
+
 def jellydream_library_auto_update_enabled():
     return str(
         read_config().get(
