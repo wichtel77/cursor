@@ -289,7 +289,10 @@ def build_control_tar():
         for script_name in CONTROL_SCRIPTS:
             script_path = CONTROL_DIR / script_name
             if script_path.is_file():
-                add_bytes(archive, "./" + script_name, unix_bytes(script_path), 0o755)
+                script_text = unix_bytes(script_path)
+                if script_text and not script_text.endswith(b"\n"):
+                    script_text += b"\n"
+                add_bytes(archive, "./" + script_name, script_text, 0o755)
     return buffer.getvalue()
 
 
