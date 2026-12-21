@@ -804,10 +804,28 @@ def jellydream_is_image_negatively_cached(job_key):
     return False
 
 
+def jellydream_image_negative_online_tried(job_key):
+    try:
+        entry = jellydream_cache_get(
+            _GLOBAL_IMAGE_NEGATIVE_CACHE,
+            job_key,
+            None
+        )
+
+        if isinstance(entry, dict):
+            return bool(entry.get("online_tried"))
+
+    except Exception:
+        pass
+
+    return False
+
+
 def jellydream_set_image_negative_cache(
     job_key,
     status=404,
-    ttl_seconds=IMAGE_NEGATIVE_CACHE_TTL_404
+    ttl_seconds=IMAGE_NEGATIVE_CACHE_TTL_404,
+    online_tried=False
 ):
     """
     Merkt sich ausschließlich zeitlich begrenzt, dass ein Bild nicht
@@ -821,7 +839,8 @@ def jellydream_set_image_negative_cache(
             job_key,
             {
                 "status": int(status or 0),
-                "expires_at": time.time() + ttl_seconds
+                "expires_at": time.time() + ttl_seconds,
+                "online_tried": bool(online_tried)
             }
         )
 
@@ -1200,6 +1219,90 @@ def jellydream_expected_image_filename(
         return ""
 
         
+def jellydream_store_online_cover(
+    item_id,
+    out,
+    tmp_out,
+    min_image_bytes,
+    job_key,
+    auth_snapshot=None,
+    image_type="Primary"
+):
+    """
+    Speichert ein Online-Ersatzcover unter dem normalen Bild-Cachepfad.
+
+    Nur Primary-Cover. Backdrops und Logos bleiben bei Jellyfin.
+    """
+    if str(image_type or "").strip().lower() != "primary":
+        return ""
+
+    try:
+        from .covers import jellydream_online_cover_bytes
+
+        data = jellydream_online_cover_bytes(
+            item_id,
+            auth_snapshot=auth_snapshot
+        )
+
+        if not data or len(data) <= min_image_bytes:
+            return ""
+
+        with open(tmp_out, "wb") as image_file:
+            image_file.write(data)
+            image_file.flush()
+
+            try:
+                os.fsync(image_file.fileno())
+            except Exception:
+                pass
+
+        if not jellydream_valid_image_file(
+            tmp_out,
+            min_image_bytes
+        ):
+            try:
+                os.remove(tmp_out)
+            except Exception:
+                pass
+
+            return ""
+
+        os.replace(tmp_out, out)
+
+        if not jellydream_valid_image_file(out, min_image_bytes):
+            try:
+                os.remove(out)
+            except Exception:
+                pass
+
+            return ""
+
+        jellydream_cache_set(
+            _GLOBAL_IMAGE_PATH_CACHE,
+            job_key,
+            out
+        )
+
+        jellydream_clear_image_negative_cache(job_key)
+
+        return out
+
+    except Exception as e:
+        jd_log(
+            "Online cover could not be stored for item %s: %s"
+            % (item_id, e),
+            level="DEBUG"
+        )
+
+        try:
+            if os.path.exists(tmp_out):
+                os.remove(tmp_out)
+        except Exception:
+            pass
+
+        return ""
+
+
 def jellydream_download_image(item_id, out_dir, width, height, quality=90, image_type="Primary", auth_snapshot=None, cache_key=None):
     try:
         # Wichtig: Nicht erst hier eine neue Sitzung lesen, wenn ein
@@ -1284,6 +1387,28 @@ def jellydream_download_image(item_id, out_dir, width, height, quality=90, image
             _GLOBAL_IMAGE_PATH_CACHE.delete(job_key)
 
         if jellydream_is_image_negatively_cached(job_key):
+            if (
+                str(image_type or "").strip().lower() == "primary"
+                and not jellydream_image_negative_online_tried(job_key)
+            ):
+                online_path = jellydream_store_online_cover(
+                    item_id,
+                    out,
+                    tmp_out,
+                    min_image_bytes,
+                    job_key,
+                    auth_snapshot
+                )
+
+                if online_path:
+                    return online_path
+
+                jellydream_set_image_negative_cache(
+                    job_key,
+                    status=404,
+                    online_tried=True
+                )
+
             jd_log(
                 "Image download skipped because of negative cache: item=%s, type=%s"
                 % (
@@ -1440,6 +1565,19 @@ def jellydream_download_image(item_id, out_dir, width, height, quality=90, image
 
                     return out
 
+                online_path = jellydream_store_online_cover(
+                    item_id,
+                    out,
+                    tmp_out,
+                    min_image_bytes,
+                    job_key,
+                    auth_snapshot,
+                    image_type
+                )
+
+                if online_path:
+                    return online_path
+
                 if status in (404, 410):
                     negative_ttl = (
                         IMAGE_NEGATIVE_CACHE_TTL_410
@@ -1450,7 +1588,8 @@ def jellydream_download_image(item_id, out_dir, width, height, quality=90, image
                     jellydream_set_image_negative_cache(
                         job_key,
                         status=status,
-                        ttl_seconds=negative_ttl
+                        ttl_seconds=negative_ttl,
+                        online_tried=True
                     )
 
                 elif status == 401:
